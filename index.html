@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Mobile Platform Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      color: white;
+      touch-action: none;
+    }
+
+    canvas {
+      background: #222;
+      border: 3px solid #fff;
+      margin-top: 10px;
+    }
+
+    #message {
+      position: absolute;
+      top: 40%;
+      font-size: 26px;
+      color: pink;
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    /* Controller */
+    .controller {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .left-controls {
+      display: flex;
+      gap: 20px;
+    }
+
+    .btn {
+      width: 70px;
+      height: 70px;
+      background: #444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      user-select: none;
+    }
+
+    .btn:active {
+      background: #777;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="game" width="360" height="400"></canvas>
+<div id="message">💖 happy 555days anniversary em bé iu 💖</div>
+
+<div class="controller">
+  <div class="left-controls">
+    <div class="btn" id="left">⬅️</div>
+    <div class="btn" id="right">➡️</div>
+  </div>
+  <div class="btn" id="jump">⬆️</div>
+</div>
+
+<script>
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const message = document.getElementById("message");
+
+  const player = {
+    x: 30,
+    y: 300,
+    size: 30,
+    speed: 4,
+    dy: 0,
+    gravity: 0.8,
+    jumpPower: -14,
+    onGround: false
+  };
+
+  const ground = { x: 0, y: 350, width: 360, height: 50 };
+  const obstacle = { x: 160, y: 310, width: 40, height: 40 };
+  const goal = { x: 300, y: 310, width: 40, height: 40 };
+
+  let moveLeft = false;
+  let moveRight = false;
+  let jump = false;
+
+  function bindButton(id, onPress, onRelease) {
+    const btn = document.getElementById(id);
+    btn.addEventListener("touchstart", e => {
+      e.preventDefault();
+      onPress();
+    });
+    btn.addEventListener("touchend", e => {
+      e.preventDefault();
+      onRelease();
+    });
+  }
+
+  bindButton("left", () => moveLeft = true, () => moveLeft = false);
+  bindButton("right", () => moveRight = true, () => moveRight = false);
+  bindButton("jump", () => jump = true, () => jump = false);
+
+  function update() {
+    if (moveRight) player.x += player.speed;
+    if (moveLeft) player.x -= player.speed;
+
+    if (jump && player.onGround) {
+      player.dy = player.jumpPower;
+      player.onGround = false;
+    }
+
+    player.dy += player.gravity;
+    player.y += player.dy;
+
+    if (player.y + player.size >= ground.y) {
+      player.y = ground.y - player.size;
+      player.dy = 0;
+      player.onGround = true;
+    }
+
+    if (
+      player.x < obstacle.x + obstacle.width &&
+      player.x + player.size > obstacle.x &&
+      player.y < obstacle.y + obstacle.height &&
+      player.y + player.size > obstacle.y
+    ) {
+      player.x = 30;
+      player.y = 300;
+      player.dy = 0;
+    }
+
+    if (
+      player.x < goal.x + goal.width &&
+      player.x + player.size > goal.x &&
+      player.y < goal.y + goal.height &&
+      player.y + player.size > goal.y
+    ) {
+      message.style.display = "block";
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#4CAF50";
+    ctx.fillRect(player.x, player.y, player.size, player.size);
+
+    ctx.fillStyle = "#888";
+    ctx.fillRect(ground.x, ground.y, ground.width, ground.height);
+
+    ctx.fillStyle = "red";
+    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+  }
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+</script>
+
+</body>
+</html>
